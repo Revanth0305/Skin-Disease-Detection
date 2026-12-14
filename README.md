@@ -29,8 +29,8 @@ Skin-Disease-Detection/
   README.md
   app.py            # Flask application with prediction endpoint
   index.html        # Frontend HTML interface
-  main.py           # Entry point
-  predicition.py    # Prediction logic
+  main.py           # Model training script (PyTorch, ResNet-18)
+  predicition.py    # Standalone prediction script (tkinter file picker)
 ```
 
 ## Setup
@@ -66,6 +66,6 @@ The application will be available at `http://127.0.0.1:5000/`.
 ## Limitations
 
 - **No dependency manifest:** A `requirements.txt` or similar file is not present; dependencies must be installed manually.
-- **Model file not included:** The trained model weights (`best_model.pth`) are not part of the repository.
+- **Model file not included:** The trained model weights (`best_model.pth`) are not part of the repository; the training script (`main.py`) also expects local `dataset/train` and `dataset/validation` directories that are not included.
 - **Educational use only:** This project explores image classification techniques and is not validated for clinical or diagnostic use.
 - **No accuracy metrics:** No model accuracy or performance benchmarks are documented or verified.
