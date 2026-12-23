@@ -1,0 +1,56 @@
+[
+  {
+    "id": "sharp-symmetric",
+    "filename": "phantom_sharp_well_lit.png",
+    "title": "Sharp & Well-Lit Phantom",
+    "description": "512\u00d7512 balanced lighting, crisp micro-texture, symmetric lesion target.",
+    "expected_quality": "pass",
+    "is_synthetic": true,
+    "notes": "Synthetic calibration image \u2014 passes all OpenCV quality checks."
+  },
+  {
+    "id": "sharp-asymmetric",
+    "filename": "phantom_asymmetric_border.png",
+    "title": "Asymmetric Multi-Tone Phantom",
+    "description": "512\u00d7512 irregular border with pigment variation for Grad-CAM visualization.",
+    "expected_quality": "pass",
+    "is_synthetic": true,
+    "notes": "Synthetic calibration image \u2014 illustrates irregular ABCDE border morphology."
+  },
+  {
+    "id": "blurry-motion",
+    "filename": "phantom_blurry.png",
+    "title": "Out-of-Focus Blurry Phantom",
+    "description": "Heavy Gaussian blur simulating hand shake or missed macro focus.",
+    "expected_quality": "poor",
+    "is_synthetic": true,
+    "notes": "Triggers Laplacian sharpness gate warning."
+  },
+  {
+    "id": "low-light",
+    "filename": "phantom_underexposed.png",
+    "title": "Underexposed Low-Light Phantom",
+    "description": "Dim indoor capture with crushed shadow luminance.",
+    "expected_quality": "poor",
+    "is_synthetic": true,
+    "notes": "Triggers low luminance / exposure gate warning."
+  },
+  {
+    "id": "glare-overexposed",
+    "filename": "phantom_overexposed_glare.png",
+    "title": "Flash Glare Overexposed Phantom",
+    "description": "Direct flash hotspot washing out lesion border and color tones.",
+    "expected_quality": "poor",
+    "is_synthetic": true,
+    "notes": "Triggers glare / highlight-clipping gate warning."
+  },
+  {
+    "id": "low-resolution",
+    "filename": "phantom_low_res.png",
+    "title": "Tiny Thumbnail (112\u00d7112)",
+    "description": "Low-resolution cropped image below the 160px screening floor.",
+    "expected_quality": "poor",
+    "is_synthetic": true,
+    "notes": "Triggers resolution gate warning."
+  }
+]

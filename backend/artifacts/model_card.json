@@ -1,0 +1,25 @@
+{
+  "project": "DermaLens AI",
+  "status": "awaiting_training",
+  "model_ready": false,
+  "generated_at": null,
+  "architecture": "efficientnet_b0",
+  "dataset": {
+    "name": "HAM10000 (ISIC 2018 Task 3)",
+    "num_classes": 7,
+    "classes": ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"],
+    "split_strategy": "StratifiedGroupKFold (10-fold, grouped strictly by lesion_id, 80/10/10)",
+    "test_images": null,
+    "test_unique_lesions": null
+  },
+  "training": null,
+  "metrics": null,
+  "limitations": [
+    "No trained ONNX checkpoint is currently bundled — run backend/ml_pipeline/DermaLens_HAM10000_Colab.ipynb on a free T4 GPU to generate real held-out metrics and ONNX artifacts.",
+    "HAM10000 predominantly represents lighter skin phototypes (Fitzpatrick I–III); accuracy may degrade substantially on darker skin tones (IV–VI).",
+    "Clinical dermoscopy captures differ from smartphone macro photos with glare, hair, shadows, or uneven lighting.",
+    "Rare classes (df, vasc, akiec) have far fewer lesions than melanocytic nevi (nv), creating wider variance in precision and recall.",
+    "Educational screening demonstration only — cannot stage melanoma or replace dermoscopy and biopsy by a dermatologist."
+  ],
+  "disclaimer": "DermaLens AI is an educational machine learning demonstration — NOT a medical device and NOT a substitute for clinical diagnosis. It cannot stage skin cancer or replace in-person dermoscopy and biopsy by a qualified dermatologist."
+}

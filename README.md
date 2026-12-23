@@ -1,71 +1,100 @@
-# Skin Disease Detection
+# DermaLens AI
 
-A Python and Flask-based skin image classification project exploring CNN-based detection with OpenCV and TensorFlow/Keras.
+Explainable, privacy-first **7-class HAM10000 skin lesion screening research workbench** — rebuilt from the ground up from the original flat Flask prototype (archived in [`legacy/`](legacy/)).
 
-## Overview
+> **Medical Disclaimer:** DermaLens AI is an educational machine learning demonstration — **not** a medical device and **not** a substitute for clinical diagnosis. It cannot stage skin cancer or replace in-person dermoscopy and biopsy by a board-certified dermatologist.
 
-This project implements a web application for skin image classification using deep learning. It provides a simple HTML frontend for uploading skin images and a Flask backend that processes the images through a trained classification model.
+## What Changed (Audit Fixes)
 
-**Note:** This project is for educational and exploratory purposes. It is not intended for medical diagnosis and should not be used as a substitute for professional medical advice.
+Every defect identified in the original 5-file prototype has been engineered out:
 
-## Features
+- **Fixed broken runtime & paths:** Replaced missing `static/index.html` 404 and `__main__`-only `uploads/` creation with a modern FastAPI backend + React/TypeScript/Vite frontend.
+- **Privacy-first in-memory processing:** Zero disk writes (`io.BytesIO`), magic-byte validation (`JPEG`/`PNG`/`WebP`), 10 MB & decompression-bomb caps, EXIF/GPS metadata stripping, and `Cache-Control: no-store`.
+- **Fixed ML bugs:** Moved `Dropout` strictly *before* the final linear layer (no longer applied to output logits!), unified `Resize(256) → CenterCrop(224)` + RGB conversion across train/eval/serve, eliminated `strict=False`, and switched split strategy to **lesion-grouped `StratifiedGroupKFold`** (zero leakage!).
+- **Fail-closed safety:** Never silently serves random untrained weights. Reports `model_ready` transparently via `/api/health` and returns HTTP `503` on `/api/analyze` until verified ONNX artifacts are installed.
+- **Explainability without PyTorch in prod:** Exports a dual-output ONNX graph (`logits`, `feature_maps`) + exact linear weights so **Grad-CAM** overlays run inside a lightweight ONNX Runtime + OpenCV container (~300 MB vs ~2 GB PyTorch).
+- **OpenCV Image Quality Gate:** Checks every upload in RAM for blur (Laplacian variance), brightness/underexposure, flash glare/overexposure, contrast, and minimum resolution.
+- **Calibrated confidence & responsible AI:** Temperature-scaled 7-class probabilities, uncertainty gating, educational risk tiers (no fake `'Advanced Melanoma'` staging!), and an interactive ABCDE self-check guide.
 
-- Upload skin images via a browser-based HTML interface
-- Classify uploaded images using a machine learning model
-- Flask backend with image upload and prediction endpoint
-- Simple, user-friendly web interface
+## Repository Structure
 
-## Tech Stack
-
-- **Backend:** Python, Flask
-- **Deep Learning:** PyTorch (model definition and inference)
-- **Image Processing:** PIL/Pillow, torchvision transforms
-- **Frontend:** HTML5
-
-## Project Structure
-
-```
+```text
 Skin-Disease-Detection/
-  README.md
-  app.py            # Flask application with prediction endpoint
-  index.html        # Frontend HTML interface
-  main.py           # Model training script (PyTorch, ResNet-18)
-  predicition.py    # Standalone prediction script (tkinter file picker)
+├── backend/
+│   ├── app/
+│   │   ├── main.py                  # FastAPI app, CORS, security headers, /api/health
+│   │   ├── config.py                # Pydantic settings (limits, thresholds, paths)
+│   │   ├── constants.py             # Shared 7-class HAM10000 metadata & transforms
+│   │   ├── schemas.py               # Pydantic v2 API contracts
+│   │   ├── routers/                 # analyze.py, samples.py, model_info.py
+│   │   └── services/                # preprocess.py, quality.py, inference.py, gradcam.py
+│   ├── ml_pipeline/
+│   │   ├── dataset.py               # Lesion-grouped StratifiedGroupKFold (zero leakage)
+│   │   ├── model.py                 # EfficientNet-B0 / ResNet-18 (pre-linear dropout)
+│   │   ├── train.py                 # Focal Loss, AMP, cosine LR, Macro-F1 early stop, temp scaling
+│   │   ├── evaluate.py              # Held-out CM, ROC-AUC, Sensitivity/Specificity, ECE -> model_card.json
+│   │   ├── export_onnx.py           # Dual-output ONNX + classifier_weights.npy + parity check
+│   │   ├── generate_samples.py      # Generates 6 labeled synthetic quality-gate phantoms
+│   │   └── DermaLens_HAM10000_Colab.ipynb  # Ready-to-run free T4 GPU notebook
+│   ├── artifacts/                   # model_card.json, calibration phantoms, drop-in .onnx
+│   ├── tests/                       # Pytest suite (security, RGB/RGBA, quality gate, Grad-CAM, API)
+│   ├── Dockerfile                   # Lightweight ONNX Runtime image (no PyTorch!)
+│   └── railway.json                 # sleepApplication: true ($0 idle)
+├── frontend/                        # React 18 + TypeScript + Vite + Recharts dark-slate workbench
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── MODEL_CARD.md
+├── legacy/                          # Archived original prototype + audit notes
+├── docker-compose.yml
+└── netlify.toml
 ```
 
-## Setup
+## Quick Start (Local Development)
 
-### Prerequisites
-
-- Python 3.x
-- Flask
-- PyTorch and torchvision
-- PIL/Pillow
-
-### Installation
-
-> **Note:** A `requirements.txt` dependency manifest is not currently included in this repository. The required dependencies can be inferred from the source imports but have not been formally pinned. You may need to install them manually:
+### 1. Backend (FastAPI + OpenCV + ONNX Runtime)
 
 ```bash
-pip install flask torch torchvision Pillow
+cd backend
+python -m venv .venv
+.venv\Scripts\activate      # Windows (source .venv/bin/activate on macOS/Linux)
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --port 8000
 ```
 
-### Model Assets
-
-> **Note:** The trained model file (`best_model.pth`) is not included in this repository and needs to be provided separately. The application expects this file to be present in the project directory for inference to work.
-
-### Running the Application
+Run backend tests:
 
 ```bash
-# Start the Flask development server
-python app.py
+pytest -v
 ```
 
-The application will be available at `http://127.0.0.1:5000/`.
+### 2. Frontend (React + Vite)
 
-## Limitations
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- **No dependency manifest:** A `requirements.txt` or similar file is not present; dependencies must be installed manually.
-- **Model file not included:** The trained model weights (`best_model.pth`) are not part of the repository; the training script (`main.py`) also expects local `dataset/train` and `dataset/validation` directories that are not included.
-- **Educational use only:** This project explores image classification techniques and is not validated for clinical or diagnostic use.
-- **No accuracy metrics:** No model accuracy or performance benchmarks are documented or verified.
+Open `http://localhost:5173`. Run frontend tests & build:
+
+```bash
+npm test
+npm run build
+```
+
+## Training the Real 7-Class HAM10000 Weights (Colab / Kaggle GPU)
+
+1. Open [`backend/ml_pipeline/DermaLens_HAM10000_Colab.ipynb`](backend/ml_pipeline/DermaLens_HAM10000_Colab.ipynb) on Google Colab or Kaggle (T4 GPU, ~8–12 min).
+2. Run all cells to download HAM10000, train with lesion-grouped splitting, evaluate on held-out test lesions, and export ONNX + Grad-CAM weights.
+3. Unzip the downloaded `dermalens_artifacts.zip` into `backend/artifacts/`:
+   - `dermalens_ham10000.onnx`
+   - `classifier_weights.npy`
+   - `export_manifest.json`
+   - `model_card.json`
+4. Restart the backend — `/api/health` flips to `model_ready: true`, Grad-CAM heatmaps activate, and the **Model Lab** displays your real held-out Confusion Matrix, ROC curve, Sensitivity/Specificity, and ECE calibration!
+
+## Documentation
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Model Card & Ethical Notes](docs/MODEL_CARD.md)
+- [Legacy Audit Notes](legacy/README.md)

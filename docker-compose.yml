@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DERMALENS_ENV: development
+      DERMALENS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      DERMALENS_ARTIFACTS_DIR: /app/artifacts
+    volumes:
+      - ./backend/artifacts:/app/artifacts:ro
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend

@@ -1,0 +1,10 @@
+# Training, evaluation, and ONNX export dependencies (run on Colab/Kaggle GPU or local training env)
+-r requirements.txt
+torch>=2.3.0
+torchvision>=0.18.0
+scikit-learn>=1.5.0
+pandas>=2.2.0
+scipy>=1.13.0
+tqdm>=4.66.0
+onnx>=1.16.0
+matplotlib>=3.9.0
