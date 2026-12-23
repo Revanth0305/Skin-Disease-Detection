@@ -1,0 +1,25 @@
+{
+  "model_file": "dermalens_ham10000.onnx",
+  "classifier_weights_file": "classifier_weights.npy",
+  "arch": "efficientnet_b0",
+  "classes": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "img_size": 224,
+  "feature_map_shape": [
+    1280,
+    7,
+    7
+  ],
+  "temperature": 0.7879,
+  "onnx_sha256": "9f4bee8cd3b92b35f0ca51a3362efe2ff8824ed5ea0d3b1f6bfa40fb20292510",
+  "onnx_size_mb": 15.83,
+  "max_logit_parity_error": 3.1e-06,
+  "max_feature_parity_error": 2.72e-05
+}

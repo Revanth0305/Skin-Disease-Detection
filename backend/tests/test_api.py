@@ -192,6 +192,38 @@ class TestApiContracts:
         assert body["error_code"] == "MODEL_NOT_READY"
         assert "quality" in body
 
+    def test_analyze_live_onnx_and_gradcam_when_model_ready(self, client: TestClient) -> None:
+        if not engine.model_ready:
+            pytest.skip("ONNX model not installed yet.")
+        sample_path = settings.samples_dir / "phantom_sharp_well_lit.png"
+        res = client.post(
+            "/api/analyze",
+            files={"file": ("phantom.png", sample_path.read_bytes(), "image/png")},
+        )
+        assert res.status_code == 200
+        assert res.headers["cache-control"] == "no-store"
+        body = res.json()
+        assert len(body["probabilities"]) == NUM_CLASSES
+        prob_sum = sum(p["probability"] for p in body["probabilities"])
+        assert abs(prob_sum - 1.0) < 0.02
+        assert body["gradcam"]["original_data_url"].startswith("data:image/png;base64,")
+        assert body["gradcam"]["heatmap_data_url"].startswith("data:image/png;base64,")
+        assert body["gradcam"]["overlay_data_url"].startswith("data:image/png;base64,")
+        assert body["quality"]["status"] == "pass"
+        assert len(body["abcde_checklist"]) == 5
+
+    def test_model_info_exposes_verified_metrics_when_trained(self, client: TestClient) -> None:
+        if not engine.model_ready:
+            pytest.skip("ONNX model not installed yet.")
+        res = client.get("/api/model-info")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["card"]["status"] == "trained"
+        metrics = body["card"]["metrics"]
+        assert metrics["macro_roc_auc"] > 0.9
+        assert len(metrics["confusion_matrix"]) == NUM_CLASSES
+        assert len(metrics["per_class"]) == NUM_CLASSES
+
     def test_samples_path_traversal_blocked(self, client: TestClient) -> None:
         res = client.get("/api/samples/..%2F..%2Fapp%2Fmain.py/image")
         assert res.status_code in (400, 404)

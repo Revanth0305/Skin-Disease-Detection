@@ -16,6 +16,20 @@ Every defect identified in the original 5-file prototype has been engineered out
 - **OpenCV Image Quality Gate:** Checks every upload in RAM for blur (Laplacian variance), brightness/underexposure, flash glare/overexposure, contrast, and minimum resolution.
 - **Calibrated confidence & responsible AI:** Temperature-scaled 7-class probabilities, uncertainty gating, educational risk tiers (no fake `'Advanced Melanoma'` staging!), and an interactive ABCDE self-check guide.
 
+## Verified HAM10000 Test Results (`efficientnet_b0`, Zero Lesion Leakage)
+
+Evaluated strictly on the held-out **lesion-grouped** test split (`992` images across `747` unique lesions — zero `lesion_id` overlap with train/val). Full per-class breakdown in [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
+
+| Metric | Score |
+|---|---|
+| **Macro ROC-AUC (OvR, 7 classes)** | **0.9608** |
+| **Balanced Accuracy** | **81.54%** |
+| **Macro-F1** | **0.6220** |
+| **Binary Screening Sensitivity (`mel+bcc+akiec`)** | **90.70%** (Spec: **76.83%**, AUC: **0.9325**) |
+| **Melanoma (`mel`) Sensitivity / ROC-AUC** | **82.88%** / **0.9273** |
+| **Calibration ECE (Before → After Temp Scaling)** | **0.1584 → 0.1213** (`T = 0.7879`) |
+| **ONNX Artifact Size / Parity Error** | **15.83 MB** / **`3.10e-06`** |
+
 ## Repository Structure
 
 ```text

@@ -91,6 +91,15 @@ def main() -> None:
         do_constant_folding=True,
     )
 
+    # Ensure single self-contained ONNX file (inline any external .data tensor file)
+    import onnx
+
+    proto = onnx.load(str(onnx_path), load_external_data=True)
+    onnx.save_model(proto, str(onnx_path), save_as_external_data=False)
+    ext_data_path = onnx_path.with_suffix(".onnx.data")
+    if ext_data_path.exists():
+        ext_data_path.unlink()
+
     # Save exact linear classifier weights [7, C] for Grad-CAM in ONNX Runtime
     weights = model.get_classifier_weights()
     weights_path = args.artifacts_dir / "classifier_weights.npy"
