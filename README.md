@@ -2,6 +2,12 @@
 
 Explainable, privacy-first **7-class HAM10000 skin lesion screening research workbench** — rebuilt from the ground up from the original flat Flask prototype (archived in [`legacy/`](legacy/)).
 
+- **Live Web App (Netlify):** https://dermalens-ai.netlify.app
+- **Live Inference API (Render Free Docker + ONNX):** https://dermalens-ai-api.onrender.com/api/health
+- **Colab GPU Notebook:** [DermaLens_HAM10000_Colab.ipynb](https://colab.research.google.com/github/Revanth0305/Skin-Disease-Detection/blob/main/backend/ml_pipeline/DermaLens_HAM10000_Colab.ipynb)
+
+> **Note:** The Render free-tier backend spins down after idle periods; the first request after sleep may take ~30–50 seconds to wake up.
+
 > **Medical Disclaimer:** DermaLens AI is an educational machine learning demonstration — **not** a medical device and **not** a substitute for clinical diagnosis. It cannot stage skin cancer or replace in-person dermoscopy and biopsy by a board-certified dermatologist.
 
 ## What Changed (Audit Fixes)
