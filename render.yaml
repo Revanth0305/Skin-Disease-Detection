@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: dermalens-ai-api
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DERMALENS_ENV
+        value: production
+      - key: DERMALENS_ARTIFACTS_DIR
+        value: /app/artifacts
+      - key: DERMALENS_ALLOWED_ORIGINS
+        value: https://dermalens-ai.netlify.app,http://localhost:5173,http://127.0.0.1:5173
+      - key: DERMALENS_MAX_UPLOAD_BYTES
+        value: "10485760"
+      - key: DERMALENS_UNCERTAINTY_THRESHOLD
+        value: "0.55"
