@@ -3,6 +3,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -139,7 +140,7 @@ backend/artifacts/model_card.json           # Verified held-out test metrics, CM
               </div>
             </section>
 
-            <section className="panel">
+            <section className="panel" style={{ display: 'flex', flexDirection: 'column' }}>
               <div className="panel-header">
                 <div>
                   <h2 className="panel-title">Binary Screening ROC Curve</h2>
@@ -153,12 +154,17 @@ backend/artifacts/model_card.json           # Verified held-out test metrics, CM
                 </span>
               </div>
 
-              <div style={{ width: '100%', height: 260 }}>
+              <div style={{ width: '100%', flex: 1, minHeight: 300 }}>
                 <ResponsiveContainer>
-                  <LineChart data={metrics.binary_screening.roc_curve}>
+                  <LineChart data={metrics.binary_screening.roc_curve} margin={{ top: 8, right: 12, left: -12, bottom: 4 }}>
                     <CartesianGrid stroke="rgba(148,163,184,0.12)" strokeDasharray="3 3" />
                     <XAxis dataKey="fpr" type="number" domain={[0, 1]} stroke="#64748b" fontSize={11} />
                     <YAxis dataKey="tpr" type="number" domain={[0, 1]} stroke="#64748b" fontSize={11} />
+                    <ReferenceLine
+                      segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]}
+                      stroke="#64748b"
+                      strokeDasharray="4 4"
+                    />
                     <Tooltip
                       contentStyle={{
                         background: '#0f182c',
@@ -167,9 +173,30 @@ backend/artifacts/model_card.json           # Verified held-out test metrics, CM
                         fontSize: 12,
                       }}
                     />
-                    <Line type="monotone" dataKey="tpr" stroke="#06b6d4" strokeWidth={2.4} dot={false} />
+                    <Line type="monotone" dataKey="tpr" name="TPR" stroke="#06b6d4" strokeWidth={2.5} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  marginTop: 12,
+                  paddingTop: 10,
+                  borderTop: '1px solid var(--border)',
+                  fontSize: 11.5,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <span>
+                  Sensitivity <strong className="mono" style={{ color: '#6ee7b7' }}>{(metrics.binary_screening.sensitivity * 100).toFixed(1)}%</strong>
+                </span>
+                <span>
+                  Specificity <strong className="mono" style={{ color: '#67e8f9' }}>{(metrics.binary_screening.specificity * 100).toFixed(1)}%</strong>
+                </span>
+                <span>Dashed line = random chance</span>
               </div>
             </section>
           </div>

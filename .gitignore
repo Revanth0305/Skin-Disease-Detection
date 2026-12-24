@@ -42,5 +42,6 @@ backend/ml_pipeline/outputs/
 Thumbs.db
 .vscode/
 .idea/
+.netlify/
 *.log
 uploads/
